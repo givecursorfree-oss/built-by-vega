@@ -1,0 +1,7 @@
+.vercel
+.DS_Store
+Thumbs.db
+
+# GitHub rejects files over 100 MB. The live site uses vega.mp4.
+Built-by-Vega-4K.mp4
+Vega-Silent-4K.mp4

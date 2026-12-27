@@ -1,0 +1,217 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From Ideas to Reality film — Built by Vega</title><meta name="description" content="A short film from Built by Vega."><meta name="robots" content="noindex, follow"><link rel="canonical" href="film.html"><link rel="stylesheet" href="style.css"></head><body>
+
+<canvas width="1280" height="720"></canvas><img src="blue.png" hidden>
+<style>@font-face{font-family:'Orbit Newsreader';font-weight:400;font-style:italic;src:url('film-italic.woff2')}</style>
+<script>
+const el=document.querySelector('canvas'),c=el.getContext('2d'),logo=document.querySelector('img')
+const B='#254dfa',N='#101828',W='#fff',L='#eaf0ff',G='#5a6a89',tau=2*Math.PI
+let t
+const sat=v=>Math.max(0,Math.min(1,v)),ease=v=>v*v*(3-2*v),p=(a,d=.5)=>ease(sat((t-a)/d)),gate=(a,b,d=.35)=>p(a,d)*(1-p(b-d,d))
+function group(x,y,s,r,a,f){
+ if(a<=0||s<=0)return
+ c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);c.globalAlpha*=a;f();c.restore()
+}
+function rect(x,y,w,h,r,col,shadow=false){
+ c.save()
+ if(shadow){c.shadowColor='#19367730';c.shadowBlur=36*el.width/1280;c.shadowOffsetY=14*el.width/1280}
+ c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();c.restore()
+}
+function dot(x,y,r,col){rect(x-r,y-r,2*r,2*r,r,col)}
+function txt(s,x,y,size,color=N,align='center',weight=700){
+ c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.font=weight+' '+size+'px Satoshi';c.letterSpacing=(-size*.035)+'px';c.fillText(s,x,y)
+}
+function line(points,col=B,w=4){
+ c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath()
+ points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()
+}
+function cursor(x,y,k=1){
+ group(x,y,k,-.25,1,()=>{const pts=[[0,0],[2,48],[13,37],[22,56],[32,51],[22,32],[39,31],[0,0]]
+ line(pts,W,6);c.fillStyle=N;c.fill()})
+}
+function check(x,y){line([[x-12,y],[x-4,y+8],[x+13,y-9]],W,4)}
+function spin(x,y,r){
+ group(x,y,1,t*5,1,()=>{c.beginPath();c.arc(0,0,r,0,5);c.strokeStyle=W;c.lineWidth=4;c.stroke();line([[0,-r-6],[r*.35,-r],[1,-r+6]],W,3)})
+}
+// A layered sky painted once, then drifted on a slower clock.
+let seed=137
+const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+const sky=document.createElement('canvas');sky.width=1600;sky.height=900
+const g=sky.getContext('2d'),grad=g.createLinearGradient(0,0,0,900)
+grad.addColorStop(0,'#91baff');grad.addColorStop(.56,'#dceafe');grad.addColorStop(1,'#fafbff');g.fillStyle=grad;g.fillRect(0,0,1600,900)
+for(const [cx,cy,size] of [[90,190,180],[1470,120,185],[190,705,260],[1450,660,270],[900,940,220]]){
+ for(let i=0;i<580;i++){
+ const x=cx+(rnd()-.5)*size*2.8,y=cy+(rnd()-.5)*size+Math.abs(x-cx)*.32,r=size*(.06+rnd()*.31)
+ const z=g.createRadialGradient(x,y,0,x,y,r);z.addColorStop(0,'#ffffff60');z.addColorStop(.62,'#ffffff25');z.addColorStop(1,'#ffffff00')
+ g.fillStyle=z;g.fillRect(x-r,y-r,2*r,2*r)
+ }}
+function serif(s,x,y,size,color=B){
+ c.font='italic 400 '+size+'px "Orbit Newsreader"';c.letterSpacing=(-size*.052)+'px';c.textBaseline='middle';c.textAlign='center';c.fillStyle=color;c.fillText(s,x,y)
+}
+function brand(x,y,h){c.drawImage(logo,x-h*.417,y-h/2,h*.834,h)}
+function panel(x,y,w,h,r=20,col=W){rect(x,y,w,h,r,col,true)}
+function arrow(x,y,k=0){
+ line([[x-13,y-10*k],[x-1-k*3,y+k*9],[x+14,y-12*k]],W,4)
+ if(k<1)line([[x+4,y-10],[x+14,y],[x+4,y+10]],W,4*(1-k))
+}
+function arc(x,y,r,a,b,col,width=3){
+ c.beginPath();c.strokeStyle=col;c.lineWidth=width;c.arc(x,y,r,a,b);c.stroke()
+}
+const names=['Overview','Source','Insights','Mobile','Flow','Launch','Workspace','API guide']
+function sample(i){
+ i=i%8
+ const dark=i===1||i===5,ink=dark?W:N,dim=dark?'#a5bbde':G,bg=dark?'#15233d':W
+ panel(-160,-104,320,208,15,bg)
+ for(let j=0;j<3;j++)dot(-144+j*9,-91,2.4,j?'#a4b2ca':B)
+ txt(names[i],0,-91,9,ink)
+ rect(-160,-80,320,1,0,dark?'#334363':'#e9edf5')
+ if(i===1||i===7){
+ rect(-159,-78,72,179,12,dark?'#0f1a30':'#eff4ff')
+ ;['Workspace','Overview','Activity','Members','Settings','API keys','Webhooks'].forEach((s,n)=>txt(s,-146,-60+n*18,8,n===2?'#6497ff':dim,'left'))
+ txt(i===1?'workspace.tsx':'GET   /v1/projects',-73,-57,12,ink,'left')
+ ;['export async function loadProjects() {','  const data = await api.projects.list()','  return data.map(project => ({','    id: project.id,','    title: project.name,','    active: project.status === "live"','  }))','}'].forEach((s,n)=>{
+ c.font='9px monospace';c.letterSpacing='0px';c.fillStyle=[dark?'#8fbaff':B,ink,dark?'#82e6e5':'#047f87'][n%3];c.fillText(s,-73,-30+n*16)})
+ }else if(i===4){
+ for(let x=-144;x<160;x+=12)for(let y=-66;y<94;y+=12)dot(x,y,.65,'#d1dbef')
+ for(let j=-1;j<=1;j++){
+ line([[-80,10],[-52,10],[-52,10+j*50],[53,10+j*50],[53,10],[92,10]],'#879fd7',1.3)
+ rect(-32,-3+j*50,64,26,7,L);txt(['Auth','API','Storage'][j+1],0,10+j*50,10,B)}
+ for(let j of [-1,1]){rect(j*107-32,-5,64,30,8,B);txt(j<0?'Client':'Cloud',j*107,10,11,W)}
+ }else if(i===3||i===5){
+ txt(i===3?'My tasks':'Production',-136,-50,19,ink,'left')
+ for(let j=0;j<3;j++){
+ let y=-25+j*39
+ rect(-138,y,276,33,8,dark?'#233654':'#f0f4fc')
+ dot(-119,y+16,5,dark?'#74e2c9':B)
+ txt((dark?['Build pipeline','Database','Web service']:['Sign-in flow','Team dashboard','Mobile preview'])[j],-104,y+16,11,ink,'left')
+ txt(dark?'Live':['Review','Design','Ready'][j],118,y+16,10,dark?'#74e2c9':B,'right')}
+ }else if(i===6){
+ txt('Product roadmap',-144,-55,18,N,'left')
+ ;['Planned','In progress','Done'].forEach((n,j)=>{
+ let x=-145+j*98
+ rect(x,-31,93,123,7,'#eff3fb');txt(n,x+7,-19,10,G,'left')
+ for(let a=0;a<2;a++){rect(x+5,-6+a*47,83,42,5,W);txt(['Billing','Reports','Navigation','Search','Sign in','Profiles'][j*2+a],x+11,6+a*47,10,N,'left');rect(x+11,20+a*47,28,6,3,[B,'#87cbbf','#bbc7de'][j])}
+ })
+ }else{
+ txt(i?'Product analytics':'Team overview',-140,-54,18,N,'left')
+ rect(86,-66,56,21,10,B);txt('Export',114,-55,9,W)
+ rect(-142,-30,176,119,10,'#f4f7ff');txt('Activity',-129,-14,11,N,'left')
+ for(let j=0;j<4;j++)line([[-130,6+j*21],[22,6+j*21]],'#dce4f2',.8)
+ const pts=Array.from({length:16},(_,j)=>[-130+10*j,58-3.4*j+Math.sin(j*1.6)*8])
+ if(i)pts.forEach(([x,y])=>rect(x,y,6,78-y,3,B))
+ else{line(pts,B,2);dot(...pts.at(-1),3,B)}
+ rect(43,-30,102,119,10,L);arc(94,19,27,0,tau,'#cedbff',9);arc(94,19,27,-1.57,3.3,B,9)
+ txt('78%',94,19,13);txt('Completion',94,68,10,G)
+ }
+}
+function shot(i,x,y,s,r=0,a=1){group(x,y,s,r,a,()=>sample(i))}
+function row(i,w=730,h=88,name){
+ panel(-w/2,-h/2,w,h,21)
+ dot(-w/2+48,0,23,L);txt('0'+(i+1),-w/2+48,0,16,B)
+ txt(name||['Requirements','UI/UX Design','Development','Testing','Deployment'][i],-w/2+90,0,26,N,'left')
+}
+function frame(time){
+ t=time;c.setTransform(el.width/1280,0,0,el.width/1280,0,0)
+ c.drawImage(sky,-190+t*3,-85+16*Math.sin(t*.45))
+ if(t<5.7){
+ const pop=p(1.74,.68),out=p(4.5,.54)
+ group(640,360,1-.32*pop,0,1-out,()=>{
+ group(0,35*(1-p(0)),1,0,p(0),()=>txt('Every great product',0,-47,78))
+ group(0,40*(1-p(.38)),1,0,p(.38),()=>{txt('starts with an',-98,47,78);serif('idea.',248,58,105)})})
+ for(let i=0;i<6;i++){
+ const k=p(1.72+i*.062,.65),m=k+.055*Math.sin(k*Math.PI),x=[-428,0,429,-435,0,438][i],y=[-182,-222,-185,184,228,185][i]
+ shot([1,0,4,6,2,5][i],640+x*(m+out*1.7),360+y*(m+out*2)+Math.sin(t*2+i)*8,.94*k,k*(i%3-1)*.12+out,k)}
+ group(1100-208*p(.9,.79),645-220*p(.9,.79),1-.26*gate(1.5,1.91,.16),0,gate(.8,2.13),()=>cursor(0,0))
+ group(640,365+30*(1-p(4.69,.3)),1,0,gate(4.69,5.78,.23),()=>{txt("Let's",-207,0,84);serif('build',0,13,105);txt('yours.',237,0,84)})
+ }
+ if(t>=5.7&&t<9.7){
+ const a=p(5.7,.3),b=p(7.65,.5),w=120+a*660-b*360
+ group(640,360,1-.075*gate(7,7.38,.17)-.06*gate(8.9,9.33,.16),0,(1-p(9.35,.35))*a,()=>{
+ panel(-w/2,-54,w,108,54)
+ group(0,0,1,0,p(5.93,.1)*(1-p(7.53,.16)),()=>{
+ brand(-338,0,48);txt('Build a software application'.slice(0,Math.floor(sat((t-5.97)/1.04)*28))+(t<7.12?'|':''),-288,0,38,N,'left')})
+ rect(w/2-88-(w-88)*b,-40-b*14,80+(w-80)*b,80+b*28,54,B)
+ if(b<.2)arrow(w/2-48,0,p(7.15,.22))
+ if(b>.93){if(t<9.14){txt('Start a Project',-20,0,38,W);txt('↗',137,0,36,W)}else spin(0,0,20)}
+ })
+ group(1120-116*p(6.67,.48)-318*p(7.8,.95),550-176*p(6.67,.48),1,0,gate(6.68,9.4),()=>cursor(0,0))
+ }
+ if(t>=9.5&&t<11.7){
+ for(let i=0;i<5;i++){
+ const a=p(9.5+i*.14,.46)
+ group(640,360+(i-2)*101*p(9.64,.88),.68+.32*a,0,a*(1-p(11.29,.41)),()=>{row(i);dot(312,0,17,B);check(312,0)})}}
+ if(t>=11.7&&t<15.6){
+ const j=(t-11.7)*5/3.9,i=Math.min(4,Math.floor(j)),k=j-i,name=['Software Development','Engineering Projects','Research Assistance','Documentation','Deployment & Support'][i]
+ group(640,360+40*(1-ease(sat(k*5))),1,0,Math.min(1,k*8,(1-k)*6),()=>{
+ for(let d of [-1,1])txt(name,d*(k-.5)*340,d*174,155,'#254dfa13')
+ txt(name,0,0,81,B)})}
+ if(t>=15.6&&t<24.3){
+ const zoom=p(16.54,.94),open=p(17.46,.62),drag=p(18.64,1.92),drop=p(20.56,.47),stack=p(21.7,.69)
+ group(640-142*zoom-42*open+184*stack,360+90*zoom-90*open,1+.35*zoom-.35*open,0,p(15.6,.31)*(1-p(24,.3)),()=>{
+ for(let i=1;i>=0;i--){
+ const show=i?1-open+stack:1
+ group(0,(i?59:-59)*(1-open)+(i?133:-133)*stack,1,0,show,()=>{
+ const h=90+open*195-55*stack
+ panel(-370,-h/2,740,h,24)
+ const y=-open*84+20*stack
+ dot(-318,y,22,L);txt('0'+(i+1),-318,y,16,B)
+ txt(stack>.5?['Frontend Development','Backend Development'][i]:open>.45?'Project Brief':['Web Application Development','Mobile Application Development'][i],-277,y,28,N,'left')
+ dot(313,y,22,B);txt(open>.8?'✓':'↗',313,y,24,W)
+ group(0,0,1,0,open,()=>{
+ line([[-324,y+42],[324,y+42]],L,2)
+ if(stack<.5){
+ txt('Application requirements',-314,-7,20,G,'left')
+ txt('Design references',-314,45,20,B,'left')
+ txt('Technical specifications',-314,97,20,G,'left')
+ rect(73,-22,248,145,14,L)
+ if(drop===1)shot(0,197,50,.59)
+ }else{
+ for(let j=0;j<3;j++)shot((i?[1,4,7]:[0,6,2])[j],-218+j*212,45,.53,0,stack)
+ }
+ })
+ })}})
+ group(1130-204*p(15.91,.78),522-210*p(15.91,.78),1,0,gate(15.8,17.47),()=>cursor(0,0))
+ const x=1036-383*drag,y=251+159*drag-78*Math.sin(drag*Math.PI)
+ if(drop<1)shot(0,x,y,1.17-.58*drop,.1*(1-drag),p(17.62,.59))
+ group(x+28,y+12,1,0,gate(18.12,21.46),()=>cursor(0,0))
+ }
+ if(t>=24.3&&t<30.1){
+ const part=p(25.35,1.18),out=p(29.34,.76)
+ for(let j=0;j<4;j++)for(let i=0;i<4;i++){
+ const dir=i<2?-1:1
+ shot((i*3+j)%8,156+j*323,360+(i-1.5)*218+dir*(part*133+out*520)+(j%2?1:-1)*((1-p(24.3+j*.08,.68))*360+17*Math.sin(t+j)),.94,0,p(24.3,.37))}
+ group(640,360+30*(1-p(25.86)),1,0,gate(25.85,28.02),()=>txt('From concept to code.',0,0,74))
+ group(640,360+30*(1-p(28)),1,0,gate(28,30.1),()=>{txt('From code to',-130,0,73);serif('reality.',225,12,92)})
+ }
+ if(t>=30.1&&t<34.1){
+ const launch=p(32.7,.69)
+ group(640+180*(1-launch),360,1,0,gate(30.1,34.1),()=>{
+ group(-500,0,1,0,1-launch,()=>{
+ panel(-248,-194,496,388,26)
+ ;['Code Review','Quality Testing','Final Refinements','Deployment'].forEach((name,i)=>{
+ let y=-126+i*84
+ txt(name,-202,y,26,N,'left');dot(184,y,22,B)
+ if(t>30.54+i*.63)check(184,y);else spin(184,y,12)
+ })})
+ group(93-140*launch,-30,1.62+.39*launch,0,1,()=>{
+ rect(-166,-111,332,229,18,N);sample(0);rect(-189,109,378,10,5,'#8591aa')})
+ group(322,60,launch,0,launch,()=>{
+ rect(-84,-153,168,306,26,N,true);rect(-78,-146,156,291,22,W);rect(-28,-139,56,10,6,N)
+ txt('Team overview',0,-102,17);arc(0,-29,41,0,tau,L,12);arc(0,-29,41,-1.57,3.3,B,12);txt('78%',0,-29,24)
+ for(let i=0;i<3;i++)rect(-55,46+i*24,100-i*12,9,5,L)})
+ group(0,269,1,0,launch,()=>txt('Ready to launch.',0,0,46))
+ })}
+ if(t>=34.1){
+ ;['Your ideas.','Our expertise.','Built right.'].forEach((s,i)=>{
+ const a=34.1+i*1.02
+ group(640,361+34*(1-p(a,.32)),1,0,gate(a,a+1.12,.23),()=>i===2?serif(s,0,14,125):txt(s,0,0,99))})
+ group(640,278+58*(1-p(37.1,.65)),.89+.11*p(37.1,.67),0,p(37.1,.54),()=>{
+ brand(-244,0,130);txt('built by',-172,0,93,N,'left',500);txt('vega',128,0,93,N,'left')
+ group(0,121,1,0,p(37.62,.5),()=>txt('From Ideas to Reality.',0,0,38,G,'center',500))
+ group(0,233,.85+.15*p(38.13,.44),0,p(38.13,.44),()=>{
+ panel(-148,-39,296,78,40,B);txt('Start a Project   ↗',0,0,28,W)})})
+ }
+}
+</script>
+</body></html>
+
+
